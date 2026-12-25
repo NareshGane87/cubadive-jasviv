@@ -367,8 +367,18 @@ struct SettingsView: View {
                     }
                 }
                 LabeledContent("Format") { Text("24 kHz mono, 40 ms chunks").font(T.mono).foregroundStyle(P.ink2) }
-                Text("The microphone opens while you hold the talk keys, and stays open while Live is on. A chosen microphone that is unplugged falls back to the system default.")
+                Text("The microphone opens while you hold the talk keys, and stays open while Hands-free or Live is on. A chosen microphone that is unplugged falls back to the system default.")
                     .font(T.callout).foregroundStyle(P.ink2)
+            }
+            Section(header: FormHeader("Hands-free")) {
+                Toggle(isOn: Binding(get: { state.handsFree }, set: { state.setHandsFree($0) })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Listen for \u{201C}\(WakePhrase.display)\u{201D}")
+                        Text("Say \u{201C}\(WakePhrase.display), open Safari\u{201D} with no key held. The microphone stays open, and macOS turns speech into text on this Mac. Only the request after \u{201C}\(WakePhrase.display)\u{201D} goes to your model, as text. Say \u{201C}stop\u{201D} to stop a running task. It pauses while your Mac is locked. Anyone your Mac can hear can use it.")
+                            .font(T.callout).foregroundStyle(P.ink2)
+                    }
+                }
+                if let note = state.handsFreeNote { Text(note).font(T.callout).foregroundStyle(P.cutaway) }
             }
             Section(header: FormHeader("Speech to text")) {
                 Toggle(isOn: Binding(get: { state.voiceLocal }, set: { on in state.setVoiceLocal(on) })) {

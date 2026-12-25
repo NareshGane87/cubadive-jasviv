@@ -38,6 +38,7 @@ struct PopoverView: View {
             }
             askField.padding(.horizontal, 14)
             talkHint.padding(.horizontal, 14).padding(.top, 6)
+            handsFree.padding(.horizontal, 14).padding(.top, 6)
             if let note = state.talkMovedNote ?? state.shortcutNote {
                 shortcutNotice(note, dismissable: state.talkMovedNote != nil).padding(.horizontal, 14).padding(.top, 6)
             }
@@ -201,6 +202,23 @@ struct PopoverView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Talk shortcut: hold \(state.companion.talk.words), from any app")
+    }
+
+    /// Hands-free voice: the switch, and what to say (or why it cannot listen).
+    var handsFree: some View {
+        HStack(alignment: .top, spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Hands-free").font(T.caption).foregroundStyle(P.ink2)
+                if let note = state.handsFreeNote {
+                    Text(note).font(T.caption).foregroundStyle(P.cutaway).fixedSize(horizontal: false, vertical: true)
+                } else if state.handsFree {
+                    Text("Say \u{201C}\(WakePhrase.display), scroll down\u{201D}").font(T.caption).foregroundStyle(P.ink3)
+                }
+            }
+            Spacer(minLength: 4)
+            Toggle("Hands-free", isOn: Binding(get: { state.handsFree }, set: { state.setHandsFree($0) }))
+                .labelsHidden().toggleStyle(.switch).controlSize(.mini)
+        }
     }
 
     /// Under the talk hint: the shortcut was changed for this Mac, or the

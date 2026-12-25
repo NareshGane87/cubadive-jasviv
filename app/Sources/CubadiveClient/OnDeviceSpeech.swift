@@ -17,6 +17,14 @@ public protocol OnDeviceRecognizer: AnyObject {
     func authorize() async -> Bool
     /// 24 kHz mono PCM16 (what push to talk records) to text, on device.
     func transcribe(_ pcm: Data, locale: Locale) async throws -> String
+    /// The same, told which unusual words to expect.
+    func transcribe(_ pcm: Data, locale: Locale, hints: [String]) async throws -> String
+}
+
+public extension OnDeviceRecognizer {
+    func transcribe(_ pcm: Data, locale: Locale, hints: [String]) async throws -> String {
+        try await transcribe(pcm, locale: locale)
+    }
 }
 
 public enum SpeechFallback {
@@ -104,11 +112,16 @@ public final class AppleOnDeviceSpeech: OnDeviceRecognizer {
     }
 
     public func transcribe(_ pcm: Data, locale: Locale) async throws -> String {
+        try await transcribe(pcm, locale: locale, hints: [])
+    }
+
+    public func transcribe(_ pcm: Data, locale: Locale, hints: [String]) async throws -> String {
         guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.supportsOnDeviceRecognition else {
             throw OnDeviceSpeechError.notOnDevice
         }
         guard let buffer = Self.buffer(pcm) else { throw OnDeviceSpeechError.noAudio }
         let request = Self.request()
+        request.contextualStrings = hints
         request.append(buffer)
         request.endAudio()
         let once = Once()
