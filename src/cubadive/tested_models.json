@@ -1,0 +1,8 @@
+{
+  "about": "Models that passed the Cubadive benchmark. cubadive models marks them 'tested with Cubadive'. Add an id only after it passes the benchmark.",
+  "updated": "2026-12-15",
+  "models": {
+    "openrouter": [],
+    "vercel": []
+  }
+}

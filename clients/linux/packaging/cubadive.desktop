@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cubadive
+Comment=Open-source computer-use agent: full screen by default, Private mode for one app
+Exec=cubadive
+Icon=cubadive
+Terminal=true
+Categories=Utility;
