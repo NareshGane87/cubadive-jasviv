@@ -14,6 +14,8 @@ No TCP, model or OS input: the session's command requests are stubbed.
 """
 
 import asyncio
+import itertools
+import time
 
 from cubadive.brain.loop import Brain
 from cubadive.commands import Command
@@ -85,6 +87,10 @@ def test_the_same_batch_again_still_ends_as_stuck_with_the_repeat_reason(monkeyp
 
 
 def test_the_settle_wait_after_a_refused_last_line_is_for_the_line_before_it(monkeypatch):
+    # Windows' clock moves in 15 ms steps, so both lines can go out at the same
+    # reading. A tiny step per reading keeps their times apart.
+    real, readings = time.monotonic, itertools.count()
+    monkeypatch.setattr(time, "monotonic", lambda: real() + next(readings) * 1e-7)
     waits = []
     turns = [["click 10 10", 'open "Missing"'], ['done "searched"']]
     result, lines, _ = run_turns(monkeypatch, turns, on_settle=lambda b: waits.append(b._last_dispatch_t))
