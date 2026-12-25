@@ -103,6 +103,7 @@ private final class Recognizer: OnDeviceRecognizer {
         b.now += 5
         b.state.handsFreeSpeechStarted()
         b.now += 6  // a long request that began in time
+        b.mics.last?.onChunk?(Data([0, 0]))  // the microphone is still delivering
         b.state.checkHandsFree()
         b.state.handsFreeHeard("open Safari")
         #expect(b.asked == ["open Safari"])

@@ -710,7 +710,7 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
 }
 
 public enum Cubadive {
-    public static let version = "0.3.1"
+    public static let version = "0.3.2"
     public static let clientName = "Cubadive.app/0.3"
     /// Value put in kCGEventSourceUserData on every event Cubadive posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.
