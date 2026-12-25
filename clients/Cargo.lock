@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "cubadive-client-core"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "cubadive-lines",
  "cubadive-protocol",
@@ -381,7 +381,7 @@ dependencies = [
 
 [[package]]
 name = "cubadive-gate"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "cubadive-lines",
  "cubadive-pycompat",
@@ -393,7 +393,7 @@ dependencies = [
 
 [[package]]
 name = "cubadive-lines"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "cubadive-pycompat",
  "serde_json",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "cubadive-linux"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "cubadive-client-core",
  "jpeg-encoder",
@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "cubadive-protocol"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -422,14 +422,14 @@ dependencies = [
 
 [[package]]
 name = "cubadive-pycompat"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "fancy-regex",
 ]
 
 [[package]]
 name = "cubadive-windows"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "cubadive-client-core",
  "windows",
