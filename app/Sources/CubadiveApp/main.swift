@@ -104,6 +104,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         state.runOnboarding = { [weak self] in self?.rerunOnboarding() }
         state.shortcutsChanged = { [weak self] in self?.registerShortcuts() }
         registerShortcuts()
+        for (name, locked) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
+            DistributedNotificationCenter.default().addObserver(forName: .init(name), object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.state.screenLocked = locked }
+            }
+        }
+        state.refreshHandsFree()  // left on at the last quit
         state.recordStatus()  // what `cubadive-client doctor` reports for this app, not for a terminal
         // Look for a signed-in Codex CLI up front, so a user on the Demo model
         // or without a key is offered the ChatGPT plan without opening Settings.

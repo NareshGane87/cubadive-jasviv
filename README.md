@@ -307,6 +307,8 @@ cubadive serve --provider openrouter:anthropic/claude-haiku-5.5 --decider openai
 
 **Talk: hold ⌃Space** (Control and Space) from any app, and let go when you are done. The default is ⌃⇧Space (Control+Shift+Space) on a Mac with more than one keyboard layout, because macOS switches the input source on ⌃Space there. Or type in the popover. The shortcut is shown on the last onboarding screen, under the popover's ask field and in Settings > Shortcuts. Before you have a model key, try an instant command such as "scroll down" from the onboarding dry run.
 
+**Hands-free: say "Hey Jasviv".** Turn on Hands-free in the popover or in Settings > Voice, then say "Hey Jasviv, open Safari", or "Hey Jasviv", wait for "Go ahead", and say the request. It is off by default. While it is on, the microphone stays open and macOS's own speech recognition runs on this Mac; what you say without the wake phrase is dropped, and only the text of the request goes to your model. Say "stop" to stop a running task. A confirmation still needs your click or key. It pauses while the Mac is locked and while you use push to talk or Live. Anyone your Mac can hear can use it, so keep confirmations on.
+
 If short push-to-talk clips are transcribed in the wrong language, add an ISO 639-1 language code (such as `fr` for French or `zh` for Chinese) at the top level of the brain's `~/.config/cubadive/config.toml`:
 
 ```toml
@@ -323,7 +325,8 @@ The on-device Canary model uses this setting for English (`en`), French (`fr`), 
 |---|---|
 | Screen Recording | frames for the model |
 | Accessibility | pressing buttons, focusing fields and inserting text; posting input; noticing when you touch the mouse or keyboard |
-| Microphone | push to talk, open only while the talk shortcut (⌃Space by default) is held |
+| Microphone | push to talk, open only while the talk shortcut (⌃Space by default) is held; open all the time while Hands-free or Live is on |
+| Speech Recognition | Hands-free, and push to talk when your speech setting does not work: text made on this Mac |
 | Input Monitoring | only if macOS refuses the listen-only input tap without it |
 
 If screen capture cannot start, the overlay says why. Check Screen Recording for Cubadive under System Settings > Privacy & Security; after granting it, quit and reopen Cubadive, since macOS applies the permission only to a new launch. In Private mode, select an app and keep its window visible on the current desktop, then reconnect. Private mode never falls back to sharing your whole display.
@@ -532,7 +535,7 @@ The Windows and Linux previews do the same in the terminal. A run with `--text` 
 | What | Whole screen (default) | Private mode (one app) |
 |---|---|---|
 | Screen frames | Every window on the display you use | That app's windows only, the rest black |
-| Voice | While you hold the talk shortcut (⌃Space by default), or always while Live is on | Same |
+| Voice | While you hold the talk shortcut (⌃Space by default), or always while Live is on. Hands-free sends no audio, only the text after "Hey Jasviv" | Same |
 | Accessibility text | The app being acted on; never password fields | That app only; never password fields |
 
 | Who gets it | What | How often |

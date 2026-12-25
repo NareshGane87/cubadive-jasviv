@@ -226,7 +226,7 @@ final class AppState: ObservableObject {
     /// the model to a company not in it asks again before any frame or audio
     /// goes there.
     @Published var consent: Disclosure.Consent {
-        didSet { defaults.set(consent.stored, forKey: "disclosureRecipients") }
+        didSet { defaults.set(consent.stored, forKey: "disclosureRecipients"); refreshHandsFree() }
     }
     /// Live was asked for, but its company is not accepted yet: the
     /// disclosure names it, and accepting turns Live on.
@@ -266,7 +266,7 @@ final class AppState: ObservableObject {
     /// "Voice stays on this Mac": speech-to-text on a local Whisper server (README: Voice that stays on your Mac).
     @Published var voiceLocal: Bool { didSet { defaults.set(voiceLocal, forKey: "voiceLocal") } }
     /// Spoken language, ISO 639-1 ("" = detect).
-    @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage") } }
+    @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage"); if voiceLanguage != oldValue { restartHandsFree() } } }
     /// How much pointer motion counts as "you took control" in Drive and Dry-run.
     @Published var pointerTolerance: PointerTolerance {
         didSet {
@@ -320,6 +320,7 @@ final class AppState: ObservableObject {
                 shortcutsChanged?()
             }
             if companion.memoryEnabled != oldValue.memoryEnabled { sendMemory() }
+            if companion.microphoneUID != oldValue.microphoneUID { restartHandsFree() }
         }
     }
     /// Set by the app delegate: re-register the global shortcuts.
@@ -353,8 +354,29 @@ final class AppState: ObservableObject {
     @Published var label: BuddyState = .idle
     @Published var tasks: [TaskRecord] = []
     @Published var draft = ""
-    @Published var listening = false
-    @Published var live = false
+    @Published var listening = false { didSet { if listening != oldValue { refreshHandsFree() } } }
+    @Published var live = false { didSet { if live != oldValue { refreshHandsFree() } } }
+
+    // Hands-free voice (AppState+HandsFree.swift).
+    @Published var handsFree: Bool { didSet { defaults.set(handsFree, forKey: "handsFree"); refreshHandsFree() } }
+    /// Why hands-free cannot listen, in words for the user.
+    @Published var handsFreeNote: String?
+    /// Nobody gives a locked Mac orders: hands-free pauses.
+    var screenLocked = false { didSet { if screenLocked != oldValue { refreshHandsFree() } } }
+    var handsFreeRecognizer: OnDeviceRecognizer = AppleOnDeviceSpeech()
+    /// A new stream each time: an audio engine is not reused across a device change.
+    var makeHandsFreeMic: () -> any MicrophoneStreaming = { MicStreamer() }
+    var askMicrophone: () async -> Bool = { await AVCaptureDevice.requestAccess(for: .audio) }
+    var startHandsFreeWatch: (@escaping () -> Void) -> () -> Void = { tick in
+        let timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in tick() }
+        return { timer.invalidate() }
+    }
+    var handsFreeListener: HandsFreeListener?
+    var handsFreeMic: (any MicrophoneStreaming)?
+    var handsFreeHeartbeat: Heartbeat?
+    var stopHandsFreeWatch: (() -> Void)?
+    var awakeUntil: TimeInterval?
+    var handsFreeSpeaking = false
     @Published var liveDetail: String?
     /// Why the last Live start failed, from the brain's live.state; shown
     /// under the Live switch until Live is turned on again.
@@ -540,6 +562,7 @@ final class AppState: ObservableObject {
         updateDaily = d.bool(forKey: "updateDailyCheck")  // off unless turned on
         voiceLocal = d.bool(forKey: "voiceLocal")
         voiceLanguage = d.string(forKey: "voiceLanguage") ?? ""
+        handsFree = d.bool(forKey: "handsFree")  // off until turned on; opened at launch by the app delegate
         // Answers are written on screen; speaking them is opt-in (off until turned on).
         voiceOn = d.object(forKey: "voiceOn") as? Bool ?? false
         voiceEngine = SpeechSettings.Engine(rawValue: d.string(forKey: "voiceEngine") ?? "") ?? .system  // cloud is opt-in
