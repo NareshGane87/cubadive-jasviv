@@ -1,6 +1,7 @@
 # On a v* tag: build the downloads whose build scripts are in the tree, then
 # a DRAFT release with them, SHA256SUMS, an SBOM and build provenance
-# attestations. Never publishes: a maintainer reads the draft and publishes it.
+# attestations. Never publishes: a maintainer reads the draft and publishes it,
+# or publishes an empty release first (which makes the tag) and gets the files added.
 #   Cubadive-macOS.dmg              scripts/build_dmg.sh, checked by scripts/check_dmg.sh
 #   Cubadive-linux-x86_64.AppImage  clients/linux/packaging/build-appimage.sh
 #   Cubadive-windows-x64.msi        clients/windows/packaging/build-msi.ps1 (bundles the
@@ -294,11 +295,12 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
         with:
           subject-path: dist/*
-      - name: Draft release (never published here)
+      - name: Release files (never published here)
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        # Uploads only into a draft: a release that is already published is never changed.
+        # Uploads into a draft, or into a published release that has no files yet.
+        # A published release that has files is never changed.
         # The notes are docs/release-notes/<tag>.md when the tree has it (written
         # for the release), else GitHub's generated list of merged pull requests.
         run: |
@@ -311,5 +313,13 @@ jobs:
               if [ -f "$notes" ]; then gh release edit "$TAG" --notes-file "$notes"; fi
               ;;
             none) gh release create "$TAG" dist/* --draft --verify-tag "${how[@]}" --title "Cubadive $TAG" ;;
-            *) echo "::error::$TAG is already published; not uploading"; exit 1 ;;
+            false)
+              # Published from the GitHub page, which is also what made the tag:
+              # it has no files yet, so add them once. Never replace a file.
+              if [ "$(gh release view "$TAG" --json assets --jq '.assets | length')" != 0 ]; then
+                echo "::error::$TAG is already published with files; not uploading"; exit 1
+              fi
+              gh release upload "$TAG" dist/*
+              ;;
+            *) echo "::error::unexpected state for $TAG: $d"; exit 1 ;;
           esac
