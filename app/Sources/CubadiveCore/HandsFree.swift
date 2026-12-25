@@ -1,33 +1,36 @@
 import Foundation
 
-/// Hands-free voice: "Hey Cubadive, open Safari" with no key held. The pure
+/// Hands-free voice: "Hey Jasviv, open Safari" with no key held. The pure
 /// half: what counts as the wake phrase, when an utterance ends, and what an
 /// utterance asks for. The app listens and transcribes on this Mac only
 /// (HandsFreeListener); nothing said without the wake phrase leaves it.
 public enum WakePhrase {
-    public static let display = "Hey Cubadive"
+    public static let display = "Hey Jasviv"
     /// Spellings the recognizer is told to expect.
-    public static let hints = ["Hey Cubadive", "Cubadive"]
+    public static let hints = ["Hey Jasviv", "Jasviv"]
 
-    static let name = "cubadive"
+    static let name = "jasviv"
+    /// What a recognizer that does not know the name writes for it. One more
+    /// wrong letter is allowed on each; two would let "Hey Jasmin" through.
+    static let spellings = [name, "jasveev", "jasveer", "jazzviv", "joshviv", "justviv"]
     static let greetings: Set<String> = ["hey", "hay", "hi", "hello", "ok", "okay"]
 
     /// The words after the wake phrase ("" for the phrase alone), or nil when
     /// `text` does not start with it. The recognizer does not know the name
-    /// and writes "Cuba dive", "Kuba dive" or "scuba dive", so after a
-    /// greeting a near miss counts. Without a greeting ("Cubadive, stop")
-    /// only the name itself does: "scuba diving is fun" is not a request.
+    /// and writes "Jas Viv", "Jazz Viv" or "Jasveer", so after a greeting a
+    /// near miss counts. Without a greeting ("Jasviv, stop") only the name
+    /// itself does.
     public static func remainder(in text: String) -> String? {
         let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
         var i = 0
         while i < words.count, i < 2, greetings.contains(normalized(words[i])) { i += 1 }
-        let allowed = i > 0 ? 2 : 0
+        let greeted = i > 0
         var best: (distance: Int, end: Int)?
         var joined = ""
         for end in i..<min(words.count, i + 3) {
             joined += normalized(words[end])
-            let d = distance(joined, name)
-            if d <= allowed, d < (best?.distance ?? Int.max) { best = (d, end + 1) }
+            let d = greeted ? spellings.map { distance(joined, $0) }.min() ?? Int.max : distance(joined, name)
+            if d <= (greeted ? 1 : 0), d < (best?.distance ?? Int.max) { best = (d, end + 1) }
         }
         guard let best else { return nil }
         return words[best.end...].joined(separator: " ")

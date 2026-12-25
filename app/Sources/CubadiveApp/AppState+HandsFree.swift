@@ -5,7 +5,7 @@ import Foundation
 
 /// Hands-free voice (off until turned on). While on, the microphone stays
 /// open and every utterance is transcribed on this Mac. Only what follows
-/// "Hey Cubadive" becomes a request, sent as text exactly like a typed one,
+/// "Hey Jasviv" becomes a request, sent as text exactly like a typed one,
 /// so modes, confirmations and Esc twice work the same. Push to talk and Live
 /// have the microphone to themselves while they run.
 extension AppState {
@@ -100,7 +100,7 @@ extension AppState {
         restartHandsFree()
     }
 
-    /// The request after a bare "Hey Cubadive" did not come.
+    /// The request after a bare "Hey Jasviv" did not come.
     private func sleepAgain() {
         guard awakeUntil != nil else { return }
         awakeUntil = nil

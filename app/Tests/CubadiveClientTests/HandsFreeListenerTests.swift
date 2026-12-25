@@ -16,7 +16,7 @@ private func pcm(_ level: Int16, seconds: Double) -> [Data] {
     let us = Locale(identifier: "en-US")
 
     @Test func speechBecomesOneTranscriptAndSilenceNone() async throws {
-        let recognizer = FakeRecognizer(result: .success("Hey Cubadive open safari"))
+        let recognizer = FakeRecognizer(result: .success("Hey Jasviv open safari"))
         let listener = HandsFreeListener(recognizer: recognizer, locale: us)
         var started = 0
         var texts: [String?] = []
@@ -25,7 +25,7 @@ private func pcm(_ level: Int16, seconds: Double) -> [Data] {
         (pcm(0, seconds: 2) + pcm(8000, seconds: 1) + pcm(0, seconds: 1.5)).forEach(listener.feed)
         try await until { !texts.isEmpty }
         #expect(started == 1)
-        #expect(texts == ["Hey Cubadive open safari"])
+        #expect(texts == ["Hey Jasviv open safari"])
         #expect(recognizer.heard.count == 1, "silence is never transcribed")
     }
 

@@ -3,18 +3,18 @@ import Testing
 @testable import CubadiveCore
 
 @Test func theWakePhraseIsFoundHoweverTheRecognizerSpellsIt() {
-    for heard in ["Hey Cubadive open Safari", "Hey, Cuba dive, open Safari", "hey Kuba dive open Safari",
-                  "Hey scuba dive open Safari", "Hi Cuba drive. open Safari", "OK Cubadive open Safari",
-                  "Cuba dive open Safari", "Hey Cubadive: open Safari"] {
+    for heard in ["Hey Jasviv open Safari", "Hey, Jas Viv, open Safari", "hey Jazz Viv open Safari",
+                  "Hey Jasveer open Safari", "Hi Jasvir. open Safari", "OK Jasviv open Safari",
+                  "Jas viv open Safari", "Hey Jasviv: open Safari"] {
         #expect(WakePhrase.remainder(in: heard) == "open Safari", "\(heard)")
     }
-    #expect(WakePhrase.remainder(in: "Hey Cubadive.") == "")
+    #expect(WakePhrase.remainder(in: "Hey Jasviv.") == "")
 }
 
 @Test func ordinarySpeechIsNotTheWakePhrase() {
-    for heard in ["", "hey", "Hey there, open Safari", "open Safari", "scuba diving is fun", "scuba dive tomorrow",
-                  "we built hey Cubadive last year", "Hey could I have the bill", "Hey Siri open Safari",
-                  "Hey cooperative people", "OK let's go"] {
+    for heard in ["", "hey", "Hey there, open Safari", "open Safari", "Jasveer is coming over", "Jasmin called",
+                  "we say hey Jasviv to start it", "Hey just give me a minute", "Hey Siri open Safari",
+                  "Hey Jasmin open the door", "Hey Jason", "OK let's go"] {
         #expect(WakePhrase.remainder(in: heard) == nil, "\(heard)")
     }
 }
@@ -24,20 +24,20 @@ import Testing
         HandsFreeAction.decide(s, awake: awake, taskRunning: running, confirming: confirming)
     }
     #expect(decide("open Safari") == .ignore)
-    #expect(decide("Hey Cubadive, open Safari") == .command("open Safari"))
-    #expect(decide("Hey Cubadive") == .wake)
+    #expect(decide("Hey Jasviv, open Safari") == .command("open Safari"))
+    #expect(decide("Hey Jasviv") == .wake)
     #expect(decide("open Safari", awake: true) == .command("open Safari"))
     #expect(decide("", awake: true) == .ignore)
     // Stop: with the phrase always, bare only while there is something to stop.
-    #expect(decide("Hey Cubadive, stop.") == .stop)
+    #expect(decide("Hey Jasviv, stop.") == .stop)
     #expect(decide("Stop!", running: true) == .stop)
     #expect(decide("रुको", running: true) == .stop)
     #expect(decide("Stop") == .ignore)
     #expect(decide("stop the timer", running: true) == .ignore)
-    #expect(decide("Hey Cubadive stop the timer") == .command("stop the timer"))
+    #expect(decide("Hey Jasviv stop the timer") == .command("stop the timer"))
     // A voice in the room never answers or replaces a confirmation.
-    #expect(decide("Hey Cubadive yes send it", confirming: true) == .ignore)
-    #expect(decide("Hey Cubadive", confirming: true) == .ignore)
+    #expect(decide("Hey Jasviv yes send it", confirming: true) == .ignore)
+    #expect(decide("Hey Jasviv", confirming: true) == .ignore)
     #expect(decide("cancel", confirming: true) == .stop)
 }
 

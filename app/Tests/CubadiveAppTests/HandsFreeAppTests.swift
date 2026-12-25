@@ -91,14 +91,14 @@ private final class Recognizer: OnDeviceRecognizer {
         b.state.handsFreeHeard("what a nice day")
         b.state.handsFreeHeard(nil)
         #expect(b.asked.isEmpty)
-        b.state.handsFreeHeard("Hey Cuba dive, open Safari")
+        b.state.handsFreeHeard("Hey Jas Viv, open Safari")
         #expect(b.asked == ["open Safari"])
         #expect(b.state.draft == "half typed")
     }
 
     @Test func theWakePhraseAloneWaitsForTheNextUtterance() {
         let b = Bench()
-        b.state.handsFreeHeard("Hey Cubadive")
+        b.state.handsFreeHeard("Hey Jasviv")
         #expect(b.state.overlay.model.state == .listening)
         b.now += 5
         b.state.handsFreeSpeechStarted()
@@ -113,7 +113,7 @@ private final class Recognizer: OnDeviceRecognizer {
 
     @Test func nothingSaidInTimePutsItBackToSleep() {
         let b = Bench()
-        b.state.handsFreeHeard("Hey Cubadive")
+        b.state.handsFreeHeard("Hey Jasviv")
         b.now += AppState.awakeSeconds + 1
         b.mics.last?.onChunk?(Data([0, 0]))
         b.state.checkHandsFree()
@@ -128,8 +128,8 @@ private final class Recognizer: OnDeviceRecognizer {
         var answers: [Bool] = []
         b.state.overlay.model.onConfirm = { answers.append($1) }
         b.state.overlay.model.requestConfirm(id: "c", summary: "Send the email", countdown: 30)
-        b.state.handsFreeHeard("Hey Cubadive")
-        b.state.handsFreeHeard("Hey Cubadive, yes")
+        b.state.handsFreeHeard("Hey Jasviv")
+        b.state.handsFreeHeard("Hey Jasviv, yes")
         #expect(b.state.overlay.model.confirm != nil && answers.isEmpty && b.asked.isEmpty)
         b.state.overlay.model.answerConfirm(false)
     }
